@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f1e8">
+  <title>Nosso Álbum — Mapa de Memórias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">✦</span><span>NOSSO <b>ÁLBUM</b><small>um mapa cheio de histórias</small></span></a>
+    <div class="top-actions"><span class="family-label"><span class="online-dot"></span> NOSSA FAMÍLIA</span><button class="primary-button" id="addPlaceButton">＋ Adicionar lugar</button></div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="intro"><span class="eyebrow">CADA LUGAR, UMA LEMBRANÇA</span><h1>O mundo que<br><em>vivemos juntos.</em></h1><p>Encontre no mapa os lugares que fizeram parte da nossa história.</p></div>
+      <div class="stats"><div><strong id="placeCount">0</strong><span>LUGARES</span></div><div><strong id="photoCount">0</strong><span>FOTOGRAFIAS</span></div></div>
+      <div class="list-heading"><div><span class="eyebrow">NOSSA HISTÓRIA</span><h2>Lugares visitados</h2></div><button class="text-button" id="clearSearch" type="button">Limpar</button></div>
+      <label class="search-box"><span>⌕</span><input id="searchPlaces" type="search" placeholder="Buscar um lugar..."></label>
+      <div class="place-list" id="placeList"><div class="empty-list"><span>🗺️</span><p>Nosso mapa está esperando a primeira aventura.</p><button class="text-button" id="firstPlaceButton" type="button">Adicionar primeiro lugar →</button></div></div>
+      <div class="sidebar-foot"><span>♥</span> Feito de momentos, não de quilômetros.</div>
+    </aside>
+
+    <section class="map-area" aria-label="Mapa das memórias">
+      <div class="map-caption"><span class="map-caption-icon">✧</span><div><strong>Nosso mapa de memórias</strong><small>Clique em um marcador para abrir as lembranças</small></div></div>
+      <div id="map"></div>
+      <div class="map-legend"><span class="legend-dot"></span> Lugar visitado <span class="legend-divider"></span> <span>👨‍👩‍👧‍👦</span> Nossa família</div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="placeDialog">
+    <form class="modal-card" id="placeForm">
+      <button class="close-button" type="button" data-close="placeDialog" aria-label="Fechar">×</button>
+      <span class="eyebrow">UMA NOVA MEMÓRIA</span><h2>Onde estivemos <em>juntos?</em></h2>
+      <p class="modal-intro">Escolha um ponto no mapa e conte um pouquinho dessa visita.</p>
+      <label>Nome do lugar<input id="placeName" maxlength="90" required placeholder="Ex.: Parque, praia, restaurante..."></label>
+      <div class="form-row"><label>Data da visita<input id="placeDate" type="date"></label><label>Cidade<input id="placeCity" maxlength="90" placeholder="Ex.: Campinas - SP"></label></div>
+      <label>Um pouco sobre esse dia<textarea id="placeDescription" rows="3" maxlength="700" placeholder="O que fizemos? O que tornou esse dia especial?"></textarea></label>
+      <div class="location-picker"><div><strong>Localização no mapa</strong><small id="selectedLocationText">Clique no mapa para escolher o ponto.</small></div><button class="secondary-button" id="chooseOnMap" type="button">Escolher no mapa</button></div>
+      <p class="form-error" id="placeError" role="alert"></p>
+      <button class="primary-button full-button" type="submit">Guardar esta lembrança ♥</button>
+    </form>
+  </dialog>
+
+  <dialog class="modal album-modal" id="albumDialog">
+    <section class="album-card">
+      <button class="close-button" type="button" data-close="albumDialog" aria-label="Fechar">×</button>
+      <div class="album-heading"><span class="eyebrow">NOSSO ÁLBUM DE VIAGEM</span><h2 id="albumTitle">Um lugar especial</h2><p id="albumMeta"></p></div>
+      <div class="slideshow" id="slideshow"><div class="slide-empty"><span>📷</span><p>As fotos dessa aventura vão aparecer aqui.</p></div></div>
+      <div class="slide-controls"><button class="round-button" id="previousPhoto" type="button" aria-label="Foto anterior">‹</button><span id="slideCounter">0 / 0</span><button class="round-button" id="nextPhoto" type="button" aria-label="Próxima foto">›</button></div>
+      <p class="photo-caption" id="photoCaption"></p>
+      <div class="album-description" id="albumDescription"></div>
+      <div class="album-actions"><label class="secondary-button upload-button">＋ Adicionar fotos<input id="photoInput" type="file" accept="image/*" multiple hidden></label><button class="text-button" id="editPlaceButton" type="button">Editar lugar</button><button class="text-button danger-text" id="deletePlaceButton" type="button">Excluir</button></div>
+      <div class="family-members" id="albumFamily"><span>QUEM ESTAVA NESSA MEMÓRIA</span></div>
+    </section>
+  </dialog>
+
+  <dialog class="modal" id="photoCaptionDialog">
+    <form class="modal-card compact-card" id="photoCaptionForm">
+      <button class="close-button" type="button" data-close="photoCaptionDialog" aria-label="Fechar">×</button>
+      <span class="eyebrow">UM DETALHE PARA LEMBRAR</span><h2>Conte essa <em>história.</em></h2>
+      <label>Legenda da foto<textarea id="newPhotoCaption" rows="3" maxlength="300" placeholder="O que estava acontecendo nesse momento?"></textarea></label>
+      <button class="primary-button full-button" type="submit">Salvar foto ♥</button>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./app.js"></script>
+</body>
+</html>
