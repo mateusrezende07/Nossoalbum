@@ -14,7 +14,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="brand-mark">✦</span><span>NOSSO <b>ÁLBUM</b><small>um mapa cheio de histórias</small></span></a>
-    <div class="top-actions"><span class="family-label"><span class="online-dot"></span> NOSSA FAMÍLIA</span><button class="primary-button" id="addPlaceButton">＋ Adicionar lugar</button></div>
+    <div class="top-actions"><button class="family-label family-edit-button" id="editFamilyButton" type="button"><span class="online-dot"></span> NOSSA FAMÍLIA · EDITAR FOTOS</button><button class="primary-button" id="addPlaceButton">＋ Adicionar lugar</button></div>
   </header>
 
   <main class="layout">
@@ -34,6 +34,17 @@
     </section>
   </main>
 
+  <dialog class="modal" id="familyDialog">
+    <form class="modal-card family-card" id="familyForm">
+      <button class="close-button" type="button" data-close="familyDialog" aria-label="Fechar">×</button>
+      <span class="eyebrow">AS PESSOAS DAS NOSSAS MEMÓRIAS</span>
+      <h2>Nossa <em>família.</em></h2>
+      <p class="modal-intro">Adicione o nome e a foto de cada familiar. Os quatro aparecerão em todos os marcadores do mapa e nos álbuns.</p>
+      <div id="familyEditor" class="family-editor"></div>
+      <p class="family-save-note">Dica: escolha fotos quadradas ou retratos com o rosto bem visível.</p>
+      <button class="primary-button full-button" type="submit">Salvar familiares ♥</button>
+    </form>
+  </dialog>
   <dialog class="modal" id="placeDialog">
     <form class="modal-card" id="placeForm">
       <button class="close-button" type="button" data-close="placeDialog" aria-label="Fechar">×</button>
