@@ -22,7 +22,76 @@ function renderFamily(){const el=$("albumFamily");el.innerHTML='<span>QUEM ESTAV
 function openPhotoCaption(file){pendingPhotoFiles.push(file);$("newPhotoCaption").value="";$("photoCaptionDialog").showModal()}
 function addPhoto(file,caption){const place=places.find(p=>p.id===currentPlaceId);if(!place)return;const reader=new FileReader();reader.onload=()=>{place.photos=place.photos||[];place.photos.push({id:crypto.randomUUID(),data:reader.result,caption});currentPhotoIndex=place.photos.length-1;savePlaces();renderSlide();};reader.readAsDataURL(file)}
 let geocodeTimer=null;let geocodeRequest=0;
-async function searchLocation(query){const request=++geocodeRequest;const box=$("locationSuggestions");if(query.trim().length<3){box.innerHTML="";return}box.innerHTML='<div class="location-search-status">Procurando locais...</div>';try{const url="https://photon.komoot.io/api/?q="+encodeURIComponent(query)+"&limit=6&lang=pt";const response=await fetch(url);if(!response.ok)throw new Error("Falha na busca");const data=await response.json();if(request!==geocodeRequest)return;const features=data.features||[];if(!features.length){box.innerHTML='<div class="location-search-status">Nenhum local encontrado. Tente incluir a cidade ou o estado.</div>';return}box.innerHTML="";features.forEach(feature=>{const p=feature.properties||{};const name=p.name||p.street||"Local sem nome";const detail=[p.city||p.town||p.village||p.county,p.state,p.country].filter(Boolean).join(", ");const button=document.createElement("button");button.type="button";button.className="location-suggestion";button.innerHTML='<strong></strong><small></small>';button.querySelector("strong").textContent=name;button.querySelector("small").textContent=detail||p.country||"Local encontrado";button.addEventListener("click",()=>{const coords=feature.geometry?.coordinates;if(!coords||!Number.isFinite(coords[0])||!Number.isFinite(coords[1]))return;selectedPoint={lat:coords[1],lng:coords[0]};$("placeName").value=name;$("placeCity").value=[p.city||p.town||p.village||p.county,p.state].filter(Boolean).join(" - ");$("selectedLocationText").textContent="✓ "+[name,detail].filter(Boolean).join(" — ");box.innerHTML="";map.setView([selectedPoint.lat,selectedPoint.lng],15);L.circleMarker([selectedPoint.lat,selectedPoint.lng],{radius:9,color:"#526b59",fillColor:"#ffffff",fillOpacity:1,weight:4}).addTo(map).bindPopup(name).openPopup();});box.appendChild(button)});}catch(error){if(request===geocodeRequest)box.innerHTML='<div class="location-search-status">Não foi possível buscar agora. Confira sua conexão e tente novamente.</div>'}}
+async function searchLocation(query){
+  const request=++geocodeRequest;
+  const box=$("locationSuggestions");
+  const term=query.trim();
+  if(term.length<3){box.innerHTML="";return}
+  box.innerHTML='<div class="location-search-status">Procurando locais...</div>';
+  try{
+    let results=[];
+    // Serviço principal: Photon (OpenStreetMap).
+    try{
+      const url="https://photon.komoot.io/api/?q="+encodeURIComponent(term)+"&limit=6&lang=pt";
+      const response=await fetch(url,{headers:{Accept:"application/json"}});
+      if(!response.ok)throw new Error("Photon HTTP "+response.status);
+      const data=await response.json();
+      results=(data.features||[]).map(feature=>({
+        name:feature.properties?.name||feature.properties?.street||"Local sem nome",
+        detail:[feature.properties?.city||feature.properties?.town||feature.properties?.village||feature.properties?.county,feature.properties?.state,feature.properties?.country].filter(Boolean).join(", "),
+        city:[feature.properties?.city||feature.properties?.town||feature.properties?.village||feature.properties?.county,feature.properties?.state].filter(Boolean).join(" - "),
+        coordinates:feature.geometry?.coordinates
+      }));
+    }catch(primaryError){
+      console.warn("Photon indisponível; tentando serviço alternativo.",primaryError);
+      // Alternativa para quando o Photon estiver indisponível.
+      const fallbackUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=pt-BR&q="+encodeURIComponent(term);
+      const fallbackResponse=await fetch(fallbackUrl,{headers:{Accept:"application/json"}});
+      if(!fallbackResponse.ok)throw new Error("Busca alternativa HTTP "+fallbackResponse.status);
+      const fallbackData=await fallbackResponse.json();
+      results=(fallbackData||[]).map(item=>{
+        const a=item.address||{};
+        const city=a.city||a.town||a.village||a.municipality||a.county||"";
+        const state=a.state||"";
+        return {
+          name:item.name||item.display_name?.split(",")[0]||"Local encontrado",
+          detail:[city,state,a.country].filter(Boolean).join(", "),
+          city:[city,state].filter(Boolean).join(" - "),
+          coordinates:[Number(item.lon),Number(item.lat)]
+        };
+      });
+    }
+    if(request!==geocodeRequest)return;
+    if(!results.length){
+      box.innerHTML='<div class="location-search-status">Nenhum local encontrado. Tente incluir a cidade ou o estado.</div>';
+      return;
+    }
+    box.innerHTML="";
+    results.forEach(result=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="location-suggestion";
+      button.innerHTML='<strong></strong><small></small>';
+      button.querySelector("strong").textContent=result.name;
+      button.querySelector("small").textContent=result.detail||"Local encontrado";
+      button.addEventListener("click",()=>{
+        const coords=result.coordinates;
+        if(!coords||!Number.isFinite(coords[0])||!Number.isFinite(coords[1]))return;
+        selectedPoint={lat:coords[1],lng:coords[0]};
+        $("placeName").value=result.name;
+        $("placeCity").value=result.city||"";
+        $("selectedLocationText").textContent="✓ "+[result.name,result.detail].filter(Boolean).join(" — ");
+        box.innerHTML="";
+        map.setView([selectedPoint.lat,selectedPoint.lng],15);
+        L.circleMarker([selectedPoint.lat,selectedPoint.lng],{radius:9,color:"#526b59",fillColor:"#ffffff",fillOpacity:1,weight:4}).addTo(map).bindPopup(result.name).openPopup();
+      });
+      box.appendChild(button);
+    });
+  }catch(error){
+    console.error("Erro ao pesquisar localização:",error);
+    if(request===geocodeRequest)box.innerHTML='<div class="location-search-status">Não foi possível consultar os serviços de localização. Tente novamente em instantes ou informe o nome do local junto com a cidade.</div>';
+  }
+}
 $("placeName").addEventListener("input",e=>{selectedPoint=null;$("selectedLocationText").textContent="Selecione um dos resultados para marcar o local no mapa." ;clearTimeout(geocodeTimer);geocodeTimer=setTimeout(()=>searchLocation(e.target.value),550)});
 $("addPlaceButton").addEventListener("click",()=>openPlaceForm());$("searchPlaces").addEventListener("input",e=>{searchTerm=e.target.value.toLowerCase().trim();renderList()});$("clearSearch").addEventListener("click",()=>{$("searchPlaces").value="";searchTerm="";renderList()});$("placeForm").addEventListener("submit",e=>{e.preventDefault();$("placeError").textContent="";if(!selectedPoint){$("placeError").textContent="Pesquise o nome do local e selecione uma das sugestões para marcar a localização.";return}const id=$("placeDialog").dataset.editId;const existing=places.find(p=>p.id===id);const place={id:id||crypto.randomUUID(),name:$("placeName").value.trim(),date:$("placeDate").value,city:$("placeCity").value.trim(),description:$("placeDescription").value.trim(),lat:selectedPoint.lat,lng:selectedPoint.lng,photos:existing?.photos||[]};if(existing)places=places.map(p=>p.id===id?place:p);else places.push(place);$("placeDialog").close();savePlaces();map.setView([place.lat,place.lng],14);if(!id)openAlbum(place.id)});
 $("photoInput").addEventListener("change",e=>{const files=[...e.target.files||[]];if(!files.length)return;let index=0;const next=()=>{if(index>=files.length){e.target.value="";return}const file=files[index++];if(!file.type.startsWith("image/")){next();return}pendingPhotoFiles=[file];$("newPhotoCaption").value="";$("photoCaptionDialog").showModal();$("photoCaptionForm").dataset.batch="true"};next()});
