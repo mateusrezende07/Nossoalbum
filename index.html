@@ -39,10 +39,10 @@
       <button class="close-button" type="button" data-close="placeDialog" aria-label="Fechar">×</button>
       <span class="eyebrow">UMA NOVA MEMÓRIA</span><h2>Onde estivemos <em>juntos?</em></h2>
       <p class="modal-intro">Escolha um ponto no mapa e conte um pouquinho dessa visita.</p>
-      <label>Nome do lugar<input id="placeName" maxlength="90" required placeholder="Ex.: Parque, praia, restaurante..."></label>
+      <label>Nome do lugar<input id="placeName" maxlength="120" required autocomplete="off" placeholder="Digite o nome do local, restaurante, praia..."><div class="location-suggestions" id="locationSuggestions" role="listbox" aria-label="Sugestões de localização"></div></label>
       <div class="form-row"><label>Data da visita<input id="placeDate" type="date"></label><label>Cidade<input id="placeCity" maxlength="90" placeholder="Ex.: Campinas - SP"></label></div>
       <label>Um pouco sobre esse dia<textarea id="placeDescription" rows="3" maxlength="700" placeholder="O que fizemos? O que tornou esse dia especial?"></textarea></label>
-      <div class="location-picker"><div><strong>Localização no mapa</strong><small id="selectedLocationText">Clique no mapa para escolher o ponto.</small></div><button class="secondary-button" id="chooseOnMap" type="button">Escolher no mapa</button></div>
+      <div class="location-picker"><div><strong>Localização encontrada</strong><small id="selectedLocationText">Digite o nome do local e selecione uma sugestão.</small></div></div>
       <p class="form-error" id="placeError" role="alert"></p>
       <button class="primary-button full-button" type="submit">Guardar esta lembrança ♥</button>
     </form>
