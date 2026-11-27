@@ -31,7 +31,7 @@ function savePlaces(){localStorage.setItem(STORAGE_KEY,JSON.stringify(places));r
 function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function initMap(){map=L.map("map",{zoomControl:true}).setView([-22.9056,-47.0608],11);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);renderMarkers();if(places.length)fitPlaces()}
 function markerIcon(){
- const avatars=family.map((p,i)=>'<span class="marker-person marker-person-'+i+'" title="'+escapeHTML(p.name)+'"><span class="marker-head">'+familyAvatar(p,"marker-avatar-photo")+'</span><span class="marker-body"></span></span>').join("");
+ const avatars=family.map((p,i)=>'<span class="marker-person marker-person-'+i+'" title="'+escapeHTML(p.name)+'"><span class="marker-head"><span class="marker-face-fallback">'+(p.emoji||"🙂")+'</span>'+(p.photo?'<img class="marker-face-photo" src="'+p.photo+'" alt="'+escapeHTML(p.name)+'" onerror="this.style.display=\'none\'">':"")+'</span><span class="marker-body"></span></span>').join("");
  return L.divIcon({className:"memory-marker",html:'<div class="marker-wrap"><div class="avatar-cluster">'+avatars+'</div><div class="marker-pin"></div></div>',iconSize:[100,91],iconAnchor:[50,58]})
 }
 function renderMarkers(){if(!map)return;markers.forEach(m=>map.removeLayer(m));markers=[];places.forEach(place=>{if(!Number.isFinite(place.lat)||!Number.isFinite(place.lng))return;const marker=L.marker([place.lat,place.lng],{icon:markerIcon(),title:place.name}).addTo(map);marker.on("click",()=>openAlbum(place.id));markers.push(marker)})}
