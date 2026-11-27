@@ -23,3 +23,18 @@
 .family-photo-picker span{display:block;padding:10px;border-radius:7px;background:var(--paper-deep);color:var(--green-dark);font-size:10px;text-align:center;cursor:pointer}
 .family-save-note{font-size:10px;color:var(--muted)}
 @media(max-width:650px){.family-label{display:block;font-size:8px}.family-edit-fields{grid-template-columns:1fr}.family-edit-row{align-items:flex-start}}
+
+/* Marcador ilustrado: corpo inteiro com o rosto de cada familiar */
+.marker-wrap{width:100px;height:91px}
+.avatar-cluster{top:0;left:3px;width:94px;height:62px;display:flex;align-items:flex-end;justify-content:center;gap:0}
+.marker-person{position:relative;display:flex;flex-direction:column;align-items:center;width:24px;height:58px;flex:none;filter:drop-shadow(0 2px 2px #26392c33)}
+.marker-head{position:relative;z-index:2;width:21px;height:21px;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#f2d8c6;display:grid;place-items:center}
+.marker-head .marker-avatar-photo{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.marker-head .avatar-fallback{font-size:12px;line-height:1}
+.marker-body{position:relative;display:block;width:19px;height:29px;margin-top:1px;border-radius:8px 8px 5px 5px;background:var(--shirt,#718b73);clip-path:polygon(22% 0,78% 0,100% 22%,84% 48%,78% 100%,22% 100%,16% 48%,0 22%)}
+.marker-body:after{content:"";position:absolute;left:7px;bottom:-7px;width:5px;height:10px;background:#565047;border-radius:2px}
+.marker-person-0{--shirt:#718b73;transform:translateY(1px)}
+.marker-person-1{--shirt:#d58c78;transform:translateY(0)}
+.marker-person-2{--shirt:#d3ad68;transform:translateY(4px)}
+.marker-person-3{--shirt:#8298b0;transform:translateY(3px)}
+.marker-pin{top:40px;left:35px;z-index:-1}
