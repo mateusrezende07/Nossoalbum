@@ -38,3 +38,9 @@
 .marker-person-2{--shirt:#d3ad68;transform:translateY(4px)}
 .marker-person-3{--shirt:#8298b0;transform:translateY(3px)}
 .marker-pin{top:40px;left:35px;z-index:-1}
+
+
+/* Rosto do familiar no marcador: foto sobre fundo de segurança */
+.marker-head{width:28px;height:28px;min-width:28px;min-height:28px;border:2px solid #fff;border-radius:50%;overflow:hidden;position:relative;background:#f2d8c6;display:grid;place-items:center;flex:none;}
+.marker-face-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;line-height:1;z-index:0;}
+.marker-head .marker-face-photo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:50%;z-index:1;}
