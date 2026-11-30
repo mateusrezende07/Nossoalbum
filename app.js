@@ -47,11 +47,22 @@ async function savePlaceCloud(place){
 }
 async function saveFamilyCloud(){
  for(let i=0;i<family.length;i++){
-  const p=family[i];let path=p.photo_path||pathFromUrl(p.photo,FAMILY_BUCKET);
-  if(p.photo?.startsWith("data:"))path=await uploadDataUrl(p.photo,FAMILY_BUCKET,"family/"+(p.id||FAMILY_IDS[i])+".jpg");
-  const id=p.id||FAMILY_IDS[i];
-  const {error}=await db.from("family_members").upsert({id,display_name:p.name,avatar_emoji:p.emoji||DEFAULT_FAMILY[i].emoji,sort_order:i,photo_path:path||null});
-  if(error)throw error;p.id=id;p.photo_path=path||null;if(path)p.photo=photoUrl(FAMILY_BUCKET,path);
+  const p=family[i];const id=p.id||FAMILY_IDS[i];
+  let path=p.photo_path||pathFromUrl(p.photo,FAMILY_BUCKET);
+  if(p.photo?.startsWith("data:")){
+   const uploadPath="family/"+id+".jpg";
+   path=await uploadDataUrl(p.photo,FAMILY_BUCKET,uploadPath);
+   const check=await db.storage.from(FAMILY_BUCKET).download(uploadPath);
+   if(check.error)throw new Error("A foto foi enviada, mas não conseguimos confirmá-la no bucket family-photos: "+check.error.message);
+  }
+  const {data,error}=await db.from("family_members").upsert({
+   id,display_name:p.name,avatar_emoji:p.emoji||DEFAULT_FAMILY[i].emoji,
+   sort_order:i,photo_path:path||null
+  }).select("id,photo_path").single();
+  if(error)throw new Error("Não foi possível registrar o familiar no banco: "+error.message);
+  if(!data||data.id!==id)throw new Error("O Supabase não confirmou o cadastro do familiar "+p.name+".");
+  if(path&&data.photo_path!==path)throw new Error("O banco não confirmou o caminho da foto de "+p.name+".");
+  p.id=id;p.photo_path=path||null;if(path)p.photo=photoUrl(FAMILY_BUCKET,path);
  }
  cacheLocal();
 }
