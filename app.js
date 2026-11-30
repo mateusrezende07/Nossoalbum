@@ -51,7 +51,8 @@ async function saveFamilyCloud(){
   let path=p.photo_path||pathFromUrl(p.photo,FAMILY_BUCKET);
   if(p.photo?.startsWith("data:")){
    const uploadPath="family/"+id+".jpg";
-   path=await uploadDataUrl(p.photo,FAMILY_BUCKET,uploadPath);
+   await uploadDataUrl(p.photo,FAMILY_BUCKET,uploadPath);
+   path=uploadPath;
    const check=await db.storage.from(FAMILY_BUCKET).download(uploadPath);
    if(check.error)throw new Error("A foto foi enviada, mas não conseguimos confirmá-la no bucket family-photos: "+check.error.message);
   }
