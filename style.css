@@ -44,3 +44,5 @@
 .marker-head{width:28px;height:28px;min-width:28px;min-height:28px;border:2px solid #fff;border-radius:50%;overflow:hidden;position:relative;background:#f2d8c6;display:grid;place-items:center;flex:none;}
 .marker-face-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;line-height:1;z-index:0;}
 .marker-head .marker-face-photo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;border-radius:50%;z-index:1;}
+
+.sync-status{max-width:220px;font-size:10px;color:var(--green);font-weight:600}.sync-status[data-error=true]{color:#ad4f4f}@media(max-width:650px){.sync-status{display:none}}
